@@ -1,0 +1,716 @@
+{
+  "site": {
+    "title": "Enterprise Intake Pipeline Analysis · Timing, CI, Tokens & Ultra Capacity",
+    "brand": "Enterprise · Pipeline Analysis",
+    "description": "Evidence-based end-to-end timing, CI subphase waterfall, Dev deploy verification, token & model breakdown, recommendations, and $100/month Ultra account capacity analysis for the Enterprise Intake → Remote UI → Grokbot → Dev pipeline.",
+    "toc": true,
+    "toc_title": "Report Sections",
+    "theme": {
+      "mode": "light",
+      "accent": "#1f4fff"
+    },
+    "footer": {
+      "left": "Enterprise Intake Pipeline Analysis · Public team report (no secrets or internal hosts)",
+      "right": "Prepared by Enterprise Intake · Dec 27, 2026 (Asia/Bangkok, UTC+7)"
+    }
+  },
+  "sections": [
+    {
+      "type": "intro",
+      "title": "Enterprise Intake → Live on Dev: Pipeline Timing, CI, Tokens & Capacity",
+      "text": "A comprehensive, evidence-based audit of the automated Enterprise support-ticket pipeline — from the instant Remote UI sends a ticket prompt to Grokbot on a teammate's Mac all the way through PR creation, GitHub CI, merge to `dev`, Dev bundle & deploy, Mobile OTA publish, ticket resolution, transcript archiving, and bot deletion.",
+      "notes": [
+        {
+          "title": "Dataset",
+          "text": "19 intake tickets (`T-0160`–`T-0178`), 17 PRs opened (`#3614`–`#3638`), 6 completed end-to-end (3 clean baseline runs: `T-0163`, `T-0164`, `T-0168`)"
+        },
+        {
+          "title": "Timezone",
+          "text": "All timestamps reported in **Asia/Bangkok (ICT, UTC+7)**"
+        },
+        {
+          "title": "Requested by",
+          "text": "Chris Engelsma · Dec 27, 2026"
+        },
+        {
+          "title": "Prepared by",
+          "text": "Enterprise Intake · Verified from MongoDB, Remote UI logs & GitHub Actions"
+        }
+      ]
+    },
+    {
+      "type": "metrics",
+      "id": "kpis",
+      "eyebrow": "Headline Numbers",
+      "title": "Clean-run performance & Ultra capacity at a glance",
+      "items": [
+        {
+          "label": "Prompt → Live on Dev",
+          "value": "17m 24s",
+          "detail": "Clean avg (**med 14m 00s**, fastest **9m 28s** on T-0168). Mobile OTA finishes in parallel (+61s).",
+          "tone": "ok"
+        },
+        {
+          "label": "Prompt → Ticket Resolved",
+          "value": "21m 18s",
+          "detail": "Clean avg (**med 19m 51s**). Full bot deletion completes at **34m 42s** (+2 × 5m cron ticks).",
+          "tone": "info"
+        },
+        {
+          "label": "Prompt → PR Opened (N=14)",
+          "value": "6m 34s",
+          "detail": "Clean/burst avg (**med 6m 14s**, range **3m 48s–9m 48s**). All 17 PRs avg **8m 11s**.",
+          "tone": "info"
+        },
+        {
+          "label": "$100/mo Ultra Capacity",
+          "value": "~360/wk",
+          "detail": "**~1,550 tickets/mo** across 4.29 weekly resets (range **250–450/wk** · **~$0.064/ticket**).",
+          "tone": "ok"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "id": "closed-vs-dev",
+      "eyebrow": "Verification",
+      "title": "What \"closed\" actually means vs. live on Dev",
+      "tone": "ok",
+      "lead": "Verified: Code IS already bundled, deployed, and live on Dev BEFORE the ticket resolves — but auto-resolution stops at `resolved`, never `closed`.",
+      "text": "In 100% of completed runs (`T-0160`–`T-0164`, `T-0168`), squash-merging the PR to `dev` triggers **Dev pipeline** (`1m 10s–2m 24s`, avg `1m 53s`) and **Mobile OTA publish** (`2m 21s–2m 53s`, avg `2m 38s`) immediately in parallel. On clean runs, the Cloud Agent checks `/health` for the deployed commit before posting its completion marker, and the 5-minute Enterprise sync marks the ticket **`resolved`** an average of **+3m 54s AFTER Dev is live** (range **+56s to +5m 51s**) and **+2m 53s AFTER Mobile OTA is live** (range **+31s to +4m 40s**). Status never transitions to `closed` automatically; after `resolved`, two more 5-minute cron ticks archive the transcript (timeline note + `.md` file) and delete the Remote UI bot."
+    },
+    {
+      "type": "media",
+      "id": "poster",
+      "eyebrow": "Infographic",
+      "title": "High-resolution pipeline poster (3840 × 2600 px)",
+      "text": "Click the poster to open or download the full 4K PNG (`3840 × 2600`, 1.8 MB).",
+      "src": "assets/enterprise-intake-pipeline-poster.png",
+      "href": "assets/enterprise-intake-pipeline-poster.png",
+      "ratio": "3840/2600",
+      "alt": "Enterprise Intake Pipeline Analysis high-resolution poster infographic showing end-to-end timing, CI subphase waterfall, ticket breakdown, token usage, models, $100/month Ultra capacity, and recommendations",
+      "caption": "**Full-resolution poster (3840 × 2600 px PNG)** — [Open / Download full-res PNG](assets/enterprise-intake-pipeline-poster.png)"
+    },
+    {
+      "type": "table",
+      "id": "phase-table",
+      "eyebrow": "Phase Breakdown",
+      "title": "Complete end-to-end timing by phase and step",
+      "text": "All times measured directly from MongoDB JSON-Patch revisions, Remote UI logs (`timing:` records & `history_index.db`), and GitHub Actions job timestamps. Clean baseline = `T-0163`, `T-0164`, `T-0168` (after early one-off fixes landed); All-6 includes `T-0160`, `T-0161`, `T-0162`.",
+      "columns": [
+        "Phase / Step",
+        "Clean Avg",
+        "Clean Med",
+        "All-6 Avg",
+        "Range (Clean)",
+        "Notes & Bottleneck Source"
+      ],
+      "rows": [
+        [
+          "**0. Ticket Created → Sync Dispatch** *(pre-prompt)*",
+          "2m 18s",
+          "2m 20s",
+          "2m 01s",
+          "1m 13s – 3m 20s",
+          "Waits 0–5m for Enterprise 5-min cron tick (`:x0:51` / `:x5:51`)."
+        ],
+        [
+          "**1. Remote UI Candidate + Create Bot + Prompt Send**",
+          "23s",
+          "22s",
+          "29m 48s*",
+          "11s – 38s",
+          "Picks lowest-% Mac, creates bot, sends prompt (`send` avg **5.04s**, med **4.74s**, N=18). *Outliers T-0160/161 hit dialog bug."
+        ],
+        [
+          "**2. Grokbot Triage → Cloud Agent Launch**",
+          "~1m 05s",
+          "~1m 05s",
+          "~1m 10s",
+          "34s – 1m 36s",
+          "Mac Grokbot reads prompt & screenshot, launches Cloud Agent on `dev`."
+        ],
+        [
+          "**3. Prompt Sent → PR Opened** *(includes Phase 2)*",
+          "**6m 57s** *(6m 34s N=14)*",
+          "**5m 51s** *(6m 14s N=14)*",
+          "11m 22s *(8m 11s N=17)*",
+          "5m 13s – 9m 48s *(min 3m 48s N=14)*",
+          "Cloud Agent explores monorepo, implements fix, runs tests, pushes `cursor/*` branch & opens PR."
+        ],
+        [
+          "**4. GitHub CI Pipeline & Auto-Merge** *(PR → Merge)*",
+          "**8m 49s**",
+          "**6m 58s**",
+          "16m 30s",
+          "2m 58s – 16m 32s",
+          "1st-try pass: **2m 58s** (`T-0168`). 1 fixup round: **6m 58s** (`T-0163`) to **16m 32s** (`T-0164`)."
+        ],
+        [
+          "**5a. Dev Pipeline** *(Merge → Live on Dev)*",
+          "**1m 38s**",
+          "**1m 17s**",
+          "1m 48s",
+          "1m 11s – 2m 25s",
+          "Checkout (5s) + Native build/bundle/deploy to Dev (avg **90s**) + health check."
+        ],
+        [
+          "**5b. Mobile OTA Publish** *(parallel with 5a)*",
+          "**2m 39s**",
+          "**2m 44s**",
+          "2m 40s",
+          "2m 22s – 2m 50s",
+          "Generate browser clients (**51s**) + Capacitor web bundle (**31s**) + zip/upload (**25s**)."
+        ],
+        [
+          "**5c. Merge-Train Post-Verify** *(parallel)*",
+          "1m 53s",
+          "1m 54s",
+          "2m 13s",
+          "47s – 2m 23s",
+          "Runs in parallel after squash-merge; non-blocking for Dev deploy."
+        ],
+        [
+          "**5d. Dev Playwright Smoke / Release Gate** *(async)*",
+          "~9m 30s",
+          "~9m 11s",
+          "~9m 30s",
+          "8m 49s – 10m 40s",
+          "Asynchronous post-deploy smoke & prod-like verification."
+        ],
+        [
+          "**6a. Dev Live → Ticket Marked `resolved`**",
+          "+3m 54s",
+          "+4m 56s",
+          "+18m 05s*",
+          "+0m 56s – +5m 51s",
+          "Waits for Cloud Agent `/health` check + next 5-min sync tick. *Outliers pre-PR#3619/stale ref."
+        ],
+        [
+          "**6b. Resolved → Transcript Archived**",
+          "+4m 58s",
+          "+4m 58s",
+          "+4m 57s",
+          "4m 57s – 4m 58s",
+          "Next 5-min cron tick saves timeline note + `.md` attachment and queues `delete_bot`."
+        ],
+        [
+          "**6c. Archived → Remote UI Bot Deleted**",
+          "+4m 59s",
+          "+4m 59s",
+          "+3m 00s",
+          "4m 59s – 4m 59s",
+          "Next 5-min cron tick verifies deletion and stamps `botDeletedAt`."
+        ],
+        [
+          "**TOTAL: Prompt Sent → Live on Dev (Web/API)**",
+          "**17m 24s**",
+          "**14m 00s**",
+          "29m 39s",
+          "9m 28s – 28m 45s",
+          "Actual time from Remote UI prompt send until fix is live on Dev."
+        ],
+        [
+          "**TOTAL: Prompt Sent → Live on Dev + Mobile OTA**",
+          "**18m 25s**",
+          "**15m 11s**",
+          "30m 32s",
+          "10m 55s – 29m 10s",
+          "Fix live on both Web/API Dev and Mobile OTA channel."
+        ],
+        [
+          "**TOTAL: Prompt Sent → Ticket `resolved`**",
+          "**21m 18s**",
+          "**19m 51s**",
+          "47m 44s",
+          "14m 24s – 29m 41s",
+          "Always completes AFTER Dev deploy and Mobile OTA are live."
+        ],
+        [
+          "**TOTAL: Prompt Sent → Bot Deleted (Full End)**",
+          "**34m 42s**",
+          "**34m 42s**",
+          "62m 21s",
+          "29m 48s – 39m 37s",
+          "Includes ~10m of guaranteed post-resolve cron ticks (archive + delete)."
+        ]
+      ],
+      "emphasis": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "type": "table",
+      "id": "ci-breakdown",
+      "eyebrow": "CI & Deploy Waterfall",
+      "title": "Every CI job and post-merge step (measured durations)",
+      "text": "Measured across all passing PR CI runs and post-merge runs on `thefuturebegins/enterprise` (`PR #3614`–`#3627`). All jobs run on self-hosted runners (zero GitHub-hosted minutes).",
+      "columns": [
+        "Stage",
+        "Job / Step Name",
+        "N",
+        "Avg",
+        "Median",
+        "Min – Max",
+        "Role"
+      ],
+      "rows": [
+        [
+          "PR CI",
+          "`ui-checks-full-shard (1–4)`",
+          "3",
+          "**223.3s**",
+          "239.0s",
+          "128s – 243s",
+          "Full sharded UI test suite (only when TIA cannot scope impact)."
+        ],
+        [
+          "PR CI",
+          "`ui-checks-static`",
+          "7",
+          "**63.7s**",
+          "57.0s",
+          "49s – 88s",
+          "Typecheck, ESLint, static UI checks."
+        ],
+        [
+          "PR CI",
+          "`ai-review`",
+          "10",
+          "**53.2s**",
+          "44.0s",
+          "15s – 135s",
+          "Self-hosted `qwen4-35b-a3b-nvfp4-codemtp` (thinking); patch-id verdict reuse."
+        ],
+        [
+          "PR CI",
+          "`ui-tia-prep`",
+          "7",
+          "**52.4s**",
+          "47.0s",
+          "29s – 80s",
+          "UI Test Impact Analysis preparation."
+        ],
+        [
+          "PR CI",
+          "`ui-checks-impact`",
+          "4",
+          "**52.2s**",
+          "46.5s",
+          "41s – 75s",
+          "Targeted Jest tests (fast lane — 4.3× faster than full shard!)."
+        ],
+        [
+          "PR CI",
+          "`unit-modules`",
+          "3",
+          "**47.7s**",
+          "49.0s",
+          "45s – 49s",
+          "Backend module unit tests."
+        ],
+        [
+          "PR CI",
+          "`ui-checks`",
+          "3",
+          "**33.7s**",
+          "36.0s",
+          "26s – 39s",
+          "UI coverage floor verification & summary."
+        ],
+        [
+          "PR CI",
+          "`ai-review-deep`",
+          "3",
+          "**26.3s**",
+          "25.0s",
+          "17s – 37s",
+          "Deep Qwen 4 review triggered only when sensitive paths are modified."
+        ],
+        [
+          "PR CI",
+          "`self-hosted-runners`",
+          "8",
+          "23.0s",
+          "22.5s",
+          "17s – 31s",
+          "Runner pool preflight."
+        ],
+        [
+          "PR CI",
+          "`Secret scan (gitleaks)`",
+          "6",
+          "23.0s",
+          "23.0s",
+          "20s – 26s",
+          "Repository secret scanner."
+        ],
+        [
+          "PR CI",
+          "`changes`",
+          "8",
+          "22.0s",
+          "19.5s",
+          "18s – 36s",
+          "Changed-file path filter."
+        ],
+        [
+          "PR CI",
+          "`pnpm-audit`",
+          "2",
+          "21.0s",
+          "21.0s",
+          "20s – 22s",
+          "Dependency audit (when lockfiles/deps touched)."
+        ],
+        [
+          "PR CI",
+          "`modules-tia-prep`",
+          "3",
+          "16.7s",
+          "16.0s",
+          "16s – 18s",
+          "Backend Test Impact Analysis prep."
+        ],
+        [
+          "PR CI",
+          "`sensitive-paths`",
+          "10",
+          "15.3s",
+          "15.5s",
+          "10s – 21s",
+          "Detects whether `ai-review-deep` is required."
+        ],
+        [
+          "PR CI",
+          "`ci-gate`",
+          "8",
+          "6.4s",
+          "6.0s",
+          "5s – 9s",
+          "Final required gate; triggers `auto-merge.yml` squash-merge."
+        ],
+        [
+          "Post-Merge",
+          "**`Dev pipeline` (total)**",
+          "5",
+          "**112.8s**",
+          "111.0s",
+          "70s – 144s",
+          "Checkout (5s) + **Native deploy to dev (avg 90s, 51–121s)** + smoke (1s)."
+        ],
+        [
+          "Post-Merge",
+          "**`Mobile OTA publish` (total)**",
+          "5",
+          "**158.2s**",
+          "155.0s",
+          "141s – 173s",
+          "Browser clients (**51s**) + Capacitor bundle (**31s**) + zip/upload (**25s**)."
+        ],
+        [
+          "Post-Merge",
+          "`merge-train` post-verify",
+          "6",
+          "132.5s",
+          "113.5s",
+          "47s – 287s",
+          "Post-merge batch verification."
+        ],
+        [
+          "Post-Merge",
+          "`Dev Playwright smoke` / `Release gate`",
+          "4",
+          "~580s",
+          "~551s",
+          "529s – 640s",
+          "Async post-deploy E2E smoke & prod-like verification."
+        ]
+      ],
+      "emphasis": [
+        0,
+        15,
+        16
+      ]
+    },
+    {
+      "type": "table",
+      "id": "ticket-table",
+      "eyebrow": "Per-Ticket Ledger",
+      "title": "Completed tickets (T-0160–T-0164, T-0168) + 11 in-flight burst PRs",
+      "text": "Every timestamp converted to **ICT (UTC+7)** on Dec 27, 2026. Early tickets `T-0160`–`T-0162` experienced one-off infrastructure bugs (all fixed same-day in Enterprise PR #3619/#3621 and Remote UI PR #257/#258).",
+      "columns": [
+        "Ticket",
+        "PR",
+        "Mac",
+        "Prompt Sent (ICT)",
+        "Prompt→PR",
+        "CI→Merge",
+        "Merge→Dev",
+        "Prompt→Dev",
+        "Prompt→Resolved",
+        "Classification"
+      ],
+      "rows": [
+        [
+          "**T-0168**",
+          "[#3627](https://github.com/thefuturebegins/enterprise/pull/3627)",
+          "Ashton",
+          "16:36:29",
+          "5m 13s",
+          "**2m 58s**",
+          "1m 17s",
+          "**9m 28s**",
+          "**14m 24s**",
+          {
+            "text": "Clean",
+            "tone": "ok"
+          }
+        ],
+        [
+          "**T-0163**",
+          "[#3624](https://github.com/thefuturebegins/enterprise/pull/3624)",
+          "Ashton",
+          "12:46:02",
+          "5m 51s",
+          "6m 58s",
+          "1m 11s",
+          "**14m 00s**",
+          "**19m 51s**",
+          {
+            "text": "Clean",
+            "tone": "ok"
+          }
+        ],
+        [
+          "**T-0164**",
+          "[#3625](https://github.com/thefuturebegins/enterprise/pull/3625)",
+          "Ashton",
+          "13:36:13",
+          "9m 48s",
+          "16m 32s",
+          "2m 25s",
+          "**28m 45s**",
+          "**29m 41s**",
+          {
+            "text": "Clean (1 CI retry)",
+            "tone": "ok"
+          }
+        ],
+        [
+          "T-0161",
+          "[#3614](https://github.com/thefuturebegins/enterprise/pull/3614)",
+          "Ashton",
+          "09:52:33",
+          "15m 47s",
+          "15m 20s",
+          "1m 52s",
+          "32m 59s",
+          "73m 24s",
+          {
+            "text": "Outlier (pre-PR#3619)",
+            "tone": "warn"
+          }
+        ],
+        [
+          "T-0160",
+          "[#3615](https://github.com/thefuturebegins/enterprise/pull/3615)",
+          "Chris",
+          "09:51:37",
+          "18m 15s",
+          "21m 05s",
+          "2m 10s",
+          "41m 30s",
+          "74m 19s",
+          {
+            "text": "Outlier (dialog bug)",
+            "tone": "warn"
+          }
+        ],
+        [
+          "T-0162",
+          "[#3618](https://github.com/thefuturebegins/enterprise/pull/3618)",
+          "Ashton",
+          "10:41:03",
+          "13m 16s",
+          "36m 07s",
+          "1m 52s",
+          "51m 15s",
+          "74m 48s",
+          {
+            "text": "Outlier (stale git ref)",
+            "tone": "warn"
+          }
+        ],
+        [
+          "T-0166–T-0177 *(11 PRs)*",
+          "#3626–#3638",
+          "Ashton / Chris",
+          "16:31–16:51",
+          "**6m 23s avg** *(3m 48s–9m 35s)*",
+          "In CI",
+          "—",
+          "—",
+          "—",
+          {
+            "text": "In-flight burst",
+            "tone": "info"
+          }
+        ]
+      ],
+      "emphasis": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "type": "table",
+      "id": "tokens-models",
+      "eyebrow": "Tokens & Models",
+      "title": "Token usage breakdown & model stack (measured vs. estimated)",
+      "text": "The pipeline runs a **3-tier hybrid architecture**: a lightweight Mac Grokbot orchestrator, a launched Cloud Agent that performs all monorepo coding and CI triage, and a self-hosted Qwen 4 CI reviewer.",
+      "columns": [
+        "Tier / Component",
+        "Model & Speed Profile",
+        "Token Usage / Ticket",
+        "Data Confidence",
+        "Ultra Pool Share"
+      ],
+      "rows": [
+        [
+          "**1. Mac Grokbot** *(Orchestrator)*",
+          "**Grok Bot Ultra** · Fast (5–15s/turn). Reads prompt/screenshot, dispatches Cloud Agent, posts final summary.",
+          "**Measured visible:** 9.3 msgs / 9,154 chars (~2.3K tokens). **Est. total w/ context:** 80K–160K input (heavily cached) + 1.5K–3K output.",
+          {
+            "text": "Text Measured / Context Est.",
+            "tone": "info"
+          },
+          "**~5% – 10%**"
+        ],
+        [
+          "**2. Launched Cloud Agent** *(Grok Build / Cursor)*",
+          "**Frontier agentic coding model** (Grok 4.7 / Cursor Cloud Agent) · Fast (**6m 34s** clean avg to PR, fastest **3m 48s**).",
+          "**Est.:** **0.8M – 1.4M total tokens/ticket** (small UI fix 400K–900K; complex/retry PR 1.2M–2.5M; ~85–90% prompt-cached input reads; 8K–45K output).",
+          {
+            "text": "Estimated (cross-checked)",
+            "tone": "warn"
+          },
+          "**~90% – 95%**"
+        ],
+        [
+          "**3. CI AI Reviewer** *(`ai-review` + `deep`)*",
+          "**Self-hosted `qwen4-35b-a3b-nvfp4-codemtp` (thinking)** on local GPU · Fast (**44s** med shallow, **25s** med deep; patch-id reuse).",
+          "**Est.:** 15K–60K tokens/PR review.",
+          {
+            "text": "Model Verified / Tok Est.",
+            "tone": "ok"
+          },
+          "**0%** ($0 local GPU)"
+        ]
+      ],
+      "emphasis": [
+        1
+      ]
+    },
+    {
+      "type": "text",
+      "id": "capacity",
+      "eyebrow": "Capacity Math",
+      "title": "$100/month Ultra Grok account capacity analysis",
+      "paragraphs": [
+        "**Plan structure verified:** Team Ultra seats (`usage.json`, `tier: \"Ultra\"`, confirmed by `checkSubscriptionUsage`) operate on a **shared weekly compute pool** that resets every 7 days (Thursday 00:41 ICT on the team's accounts) — not a single flat monthly bucket. A $100/month Ultra subscription includes **~4.29 weekly resets per 30-day month**.",
+        "**Direct empirical measurement (Dec 27, 2026):** Between **10:55 ICT** and **16:36 ICT**, Ashton's Ultra seat moved from **17.2% → 18.3%** (**+1.1 percentage points** of the weekly pool) while processing **T-0162** (large 20-file backend+mobile feature, +503/-33 LOC), **T-0163** (4-file mobile UI fix), **T-0164** (10-file UI fix with 1 CI retry round), **T-0165** (~15m active work), and the start of **T-0166**. Counting this conservatively as **4.0 ticket-equivalents** (sensitivity range: 3.5–4.5) yields **0.275% of the weekly Ultra pool per ticket** (range **0.244%–0.314%** for the measured mix; **0.22%** for small UI fixes; **0.40%** for heavy full-stack or multi-retry tickets).",
+        "**Capacity verdict for a brand-new $100/month Ultra account (0% starting usage, intake tickets only):**\n- **Single 100% weekly pool (before weekly reset):** **~364 tickets/week** central estimate (**confidence range: 250–455 tickets/week**).\n- **Full $100/month billing cycle (~4.29 weekly resets, paced evenly):** **~1,558 tickets/month** central estimate (**confidence range: 1,071–1,950 tickets/month**).\n- **Effective amortized cost per ticket:** **~$0.064/ticket** (range **$0.051–$0.093/ticket**).",
+        "**Important caveat:** Because the pool resets weekly, bursting >360 tickets inside a single 7-day window will hit 100% before the weekly reset (falling back to on-demand billing or pausing until Thursday 00:41 ICT). Pacing intake steadily across all 4+ weeks unlocks the full ~1,550 tickets/month capacity. Also note that the Ultra pool is shared across Grok Bot, Chat, Imagine, Voice, and Build on that seat — these numbers assume the seat is dedicated solely to Enterprise intake tickets."
+      ]
+    },
+    {
+      "type": "table",
+      "id": "capacity-table",
+      "eyebrow": "Sensitivity",
+      "title": "Ultra account capacity sensitivity by ticket complexity",
+      "columns": [
+        "Ticket Complexity Profile",
+        "Weekly Pool % / Ticket",
+        "1 Weekly Reset (100%)",
+        "Full $100/mo (4.29 wks)",
+        "Effective Cost / Ticket"
+      ],
+      "rows": [
+        [
+          "Small UI / CSS fixes (4–6 files, 1st-try CI pass)",
+          "0.220%",
+          "~455 tickets",
+          "~1,950 tickets",
+          "$0.051"
+        ],
+        [
+          "**Measured Intake Mix (Central Estimate)**",
+          "**0.275%**",
+          "**~364 tickets**",
+          "**~1,558 tickets**",
+          "**$0.064**"
+        ],
+        [
+          "Conservative Mix Upper Bound (3.5 eq. in window)",
+          "0.314%",
+          "~318 tickets",
+          "~1,365 tickets",
+          "$0.073"
+        ],
+        [
+          "Heavy Full-Stack / Multi-CI-Retry Features",
+          "0.400%",
+          "~250 tickets",
+          "~1,071 tickets",
+          "$0.093"
+        ]
+      ],
+      "emphasis": [
+        1
+      ]
+    },
+    {
+      "type": "steps",
+      "id": "recommendations",
+      "eyebrow": "Recommendations",
+      "title": "Top 5 ways to increase speed and cut cost without losing accuracy",
+      "items": [
+        {
+          "title": "1. Replace the 5-minute Enterprise sync cron with event-driven webhooks (-12.5m/ticket)",
+          "text": "Today, pure idle polling adds **~2.3m** before dispatch, **~3.9m** after Dev deploy before marking `resolved`, **+5.0m** to archive the transcript, and **+5.0m** to delete the bot. Triggering dispatch on ticket creation and resolution on GitHub `Dev pipeline` completion cuts **~35%–50%** of total lifecycle time with zero model changes."
+        },
+        {
+          "title": "2. Collapse Resolve + Transcript Archive + Bot Delete into one atomic step (-10.0m cleanup)",
+          "text": "Even before full webhooks, running `resolve → archive (.md + note) → delete_bot` in a single pass eliminates two guaranteed 5-minute idle ticks per ticket and frees Mac bot slots immediately."
+        },
+        {
+          "title": "3. Pre-run `ui-checks-static` & targeted Jest coverage inside the Cloud Agent before pushing (-8 to 15m & -40–60% tokens on retries)",
+          "text": "Compare **T-0168** (`2m 58s` CI, 1st-try pass) with **T-0164** (`16m 32s` CI after failing `ui-checks` coverage floor + `ai-review-deep`). Running lint, typecheck, and targeted Jest coverage locally in the agent before `git push` prevents costly multi-round CI retry loops."
+        },
+        {
+          "title": "4. Protect the Test Impact Analysis (TIA) fast lane (`ui-checks-impact` 52s vs `full-shard` 223s)",
+          "text": "When a PR stays on the TIA fast lane, full CI + AI review finishes in **~107–165s** (under 3 minutes). When `ui-checks-full-shard` triggers, CI jumps by **+3 minutes** (223s avg). Keep `test-impact-map` fresh and avoid unnecessary shared-utility churn in narrow UI tickets."
+        },
+        {
+          "title": "5. Tiered model routing by ticket complexity (-25% to 35% Ultra pool burn)",
+          "text": "Simple single-component CSS/layout tickets (e.g., chevron alignment, spacing, shadow removal) can be routed to a faster/lighter model tier or the self-hosted `gpu-server` Qwen 4 route (`supportTicketAiRoute: gpu_qwen4`), reserving frontier Ultra Cloud Agent compute for multi-file backend, native mobile, and state-management tickets."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "data-gaps",
+      "eyebrow": "Methodology & Gaps",
+      "title": "Data sources & honest disclosure of data gaps",
+      "paragraphs": [
+        "**Directly measured (100% ground truth):** All ticket timestamps, JSON-Patch state transitions, note/attachment archival timestamps, Remote UI `create_bot`/`send` latencies, transcript message counts and character volumes, GitHub PR timestamps, every GitHub Actions CI/Dev/Mobile OTA job and step duration, self-hosted Qwen 4 model ID, and the Ashton Ultra seat weekly usage delta (`17.2% → 18.3%`).",
+        "**Data gaps (clearly labeled as estimates):** (1) Neither Remote UI nor GitHub exposes exact per-run input/output/cached token counts from the Mac Grokbot or its launched Cloud Agents, so token figures are derived from measured transcript sizes, PR diff complexity, active runtimes, and cross-checked against the measured Ultra percentage burn. (2) Only two Ultra usage snapshots were available for today's window (10:55 ICT and 16:36 ICT) because `usage.json` stores only the latest push rather than a time-series log — logging a timestamped `usage_history.jsonl` on `POST /api/usage` would enable exact per-ticket percentage attribution going forward. (3) The clean end-to-end sample is `N = 3` completed tickets (`T-0163`, `T-0164`, `T-0168`), supplemented by `N = 14` clean/burst tickets for Prompt→PR coding speed."
+      ]
+    }
+  ]
+}
