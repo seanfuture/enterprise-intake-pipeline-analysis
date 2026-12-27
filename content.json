@@ -11,7 +11,7 @@
     },
     "footer": {
       "left": "Enterprise Intake Pipeline Analysis · Public team report (no secrets or internal hosts)",
-      "right": "Prepared by Enterprise Intake · Dec 27, 2026 (Asia/Bangkok, UTC+7)"
+      "right": "Prepared by Enterprise Intake · Dec 27, 2026, updated evening run (Asia/Bangkok, UTC+7)"
     }
   },
   "sections": [
@@ -41,7 +41,7 @@
     {
       "type": "metrics",
       "id": "kpis",
-      "eyebrow": "Headline Numbers",
+      "eyebrow": "First Run (5:16 PM ICT) · Headline Numbers",
       "title": "Clean-run performance & Ultra capacity at a glance",
       "items": [
         {
@@ -73,7 +73,7 @@
     {
       "type": "callout",
       "id": "closed-vs-dev",
-      "eyebrow": "Verification",
+      "eyebrow": "First Run (5:16 PM ICT) · Verification",
       "title": "What \"closed\" actually means vs. live on Dev",
       "tone": "ok",
       "lead": "Verified: Code IS already bundled, deployed, and live on Dev BEFORE the ticket resolves — but auto-resolution stops at `resolved`, never `closed`.",
@@ -82,19 +82,832 @@
     {
       "type": "media",
       "id": "poster",
-      "eyebrow": "Infographic",
-      "title": "High-resolution pipeline poster (3840 × 2600 px)",
+      "eyebrow": "Infographic · Updated Dec 27 Evening",
+      "title": "High-resolution pipeline poster (3840 × 2600 px) — updated with the Dec 27 evening run",
       "text": "Click the poster to open or download the full 4K PNG (`3840 × 2600`, 1.8 MB).",
       "src": "assets/enterprise-intake-pipeline-poster.png",
       "href": "assets/enterprise-intake-pipeline-poster.png",
       "ratio": "3840/2600",
       "alt": "Enterprise Intake Pipeline Analysis high-resolution poster infographic showing end-to-end timing, CI subphase waterfall, ticket breakdown, token usage, models, $100/month Ultra capacity, and recommendations",
-      "caption": "**Full-resolution poster (3840 × 2600 px PNG)** — [Open / Download full-res PNG](assets/enterprise-intake-pipeline-poster.png)"
+      "caption": "**Full-resolution poster (3840 × 2600 px PNG)**, updated with the Dec 27 evening run and the first-run baseline — [Open / Download full-res PNG](assets/enterprise-intake-pipeline-poster.png)"
+    },
+    {
+      "type": "callout",
+      "id": "evening-summary",
+      "eyebrow": "Dec 27 Evening Run",
+      "title": "Evening run (since Isaac's and Brandon's Macs came back online): summary",
+      "tone": "warn",
+      "lead": "Coding speed held, but tonight no ticket both finished and resolved correctly after reaching Dev. Only 2 of 9 tickets are verifiably live on Dev, and both took far longer than the afternoon baseline.",
+      "text": "**Scope.** Brandon's Mac reconnected to Remote UI at **18:39:58 ICT** and Isaac's Mac at **19:58:53 ICT** (first device polls in the Remote UI log; neither appears earlier in the retained logs). Every intake ticket created or reopened after that is included: `T-0181` (created 19:52 ICT), `T-0182`, `T-0183`, `T-0184`, `T-0185`, and the reopened `T-0169`, `T-0166`, `T-0129` and `T-0045`. Snapshot taken **22:56 ICT**.\n\n**Outcome at 22:56 ICT.** `T-0182` is the only clean completion: live on Dev at **48m 51s** after the prompt and resolved at 50m 36s, after Dev was live. `T-0181` reached Dev with its final fix at **86m 24s**, but it was marked resolved **6m 10s before** that deploy finished, and it needed three PRs. `T-0185` was marked resolved at 16m 37s while its PR [#3681](https://github.com/thefuturebegins/enterprise/pull/3681) was still open and unmerged. `T-0183` was resolved at 8m 31s while [#3674](https://github.com/thefuturebegins/enterprise/pull/3674) was still open, then reopened. `T-0169` (reopened) was verified as already fixed and resolved in 14m 09s with no new PR. **Still in flight:** `T-0183`, `T-0184`, `T-0166`, `T-0129`, `T-0045`. Their PRs are green but unmerged because the merge train has been failing since 21:57 ICT.\n\n**Prompt → PR stayed fast:** median **6m 55s** across 6 tickets (range 5m 34s–8m 16s), versus 6m 14s median in the first run. The slowdown is after the PR: CI runner queueing, merge-train waits, follow-up PRs, and now a blocked merge train."
+    },
+    {
+      "type": "metrics",
+      "id": "evening-kpis",
+      "eyebrow": "Dec 27 Evening Run · Headline Numbers",
+      "title": "Evening run vs. first-run baseline",
+      "items": [
+        {
+          "label": "Prompt → Live on Dev (verified)",
+          "value": "67m 38s",
+          "detail": "Median of the 2 tickets verifiably live on Dev (`T-0182` **48m 51s**, `T-0181` final fix **86m 24s**). Baseline clean median **14m 00s** (avg 17m 24s). p90 not meaningful with N=2.",
+          "tone": "warn"
+        },
+        {
+          "label": "Prompt → PR opened",
+          "value": "6m 55s",
+          "detail": "Median across 6 tickets (avg **7m 04s**, range 5m 34s–8m 16s). Baseline median **6m 14s** (N=14). Coding speed is unchanged.",
+          "tone": "ok"
+        },
+        {
+          "label": "Resolved before live on Dev",
+          "value": "3 of 4",
+          "detail": "Of the 4 tickets marked `resolved` tonight, only `T-0182` resolved after its Dev deploy. `T-0181`, `T-0183` and `T-0185` resolved early.",
+          "tone": "warn"
+        },
+        {
+          "label": "Est. tokens / ticket",
+          "value": "~1.1M",
+          "detail": "Same estimation method as the first run; Cloud Agent tokens are still not exposed. Duplicate and reopened bots add Mac-bot overhead (estimate).",
+          "tone": "info"
+        },
+        {
+          "label": "$100/mo Ultra capacity",
+          "value": "~360/wk",
+          "detail": "Baseline estimate kept. Tonight's seat usage can't be attributed per ticket (see capacity section).",
+          "tone": "info"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "id": "evening-tickets",
+      "eyebrow": "Dec 27 Evening Run · Per-Ticket Ledger",
+      "title": "Every ticket since Isaac's and Brandon's Macs came back (snapshot 22:56 ICT)",
+      "text": "Prompt time = Remote UI prompt send (bot ready → prompt). All times **ICT**. \"Live on Dev\" = Dev pipeline finished and `/health` reported the merge commit.",
+      "columns": [
+        "Ticket",
+        "PR(s)",
+        "Mac (final)",
+        "Prompt sent",
+        "Prompt→PR",
+        "PR→Merge",
+        "Merge→Dev",
+        "Prompt→Dev live",
+        "Prompt→Resolved",
+        "State at 22:56 ICT"
+      ],
+      "rows": [
+        [
+          "**T-0181**",
+          "[#3653](https://github.com/thefuturebegins/enterprise/pull/3653), [#3660](https://github.com/thefuturebegins/enterprise/pull/3660), [#3665](https://github.com/thefuturebegins/enterprise/pull/3665)",
+          "Ashton (fallback from Brandon)",
+          "19:53:13",
+          "8m 16s",
+          "10m 30s (1st PR); final PR merged 21:11:40",
+          "7m 57s (final)",
+          "**86m 24s** (final fix); 27m 11s (1st PR)",
+          "80m 14s (**6m 10s before** final Dev deploy)",
+          {
+            "text": "Resolved early; final fix live 21:19:37",
+            "tone": "warn"
+          }
+        ],
+        [
+          "**T-0182**",
+          "[#3669](https://github.com/thefuturebegins/enterprise/pull/3669)",
+          "Isaac (fallback from Brandon)",
+          "21:10:15",
+          "8m 07s",
+          "38m 30s",
+          "2m 14s",
+          "**48m 51s**",
+          "50m 36s (after Dev live)",
+          {
+            "text": "Completed correctly",
+            "tone": "ok"
+          }
+        ],
+        [
+          "T-0183",
+          "[#3674](https://github.com/thefuturebegins/enterprise/pull/3674)",
+          "Brandon (after Ashton)",
+          "21:47:19",
+          "5m 34s",
+          "Not merged",
+          "—",
+          "Not yet",
+          "8m 31s (premature; reopened 22:10)",
+          {
+            "text": "In flight — PR green, merge train blocked",
+            "tone": "info"
+          }
+        ],
+        [
+          "T-0184",
+          "[#3677](https://github.com/thefuturebegins/enterprise/pull/3677)",
+          "Brandon",
+          "21:53:48",
+          "7m 05s",
+          "Not merged",
+          "—",
+          "Not yet",
+          "Not resolved",
+          {
+            "text": "In flight — PR green, merge train blocked",
+            "tone": "info"
+          }
+        ],
+        [
+          "T-0185",
+          "[#3681](https://github.com/thefuturebegins/enterprise/pull/3681)",
+          "Brandon",
+          "22:09:51",
+          "6m 39s",
+          "Not merged",
+          "—",
+          "Not yet",
+          "16m 37s (**premature**)",
+          {
+            "text": "Resolved while PR still open",
+            "tone": "warn"
+          }
+        ],
+        [
+          "T-0169 (reopened)",
+          "none (already fixed by [#3661](https://github.com/thefuturebegins/enterprise/pull/3661))",
+          "Isaac",
+          "21:26:44",
+          "—",
+          "—",
+          "—",
+          "Already live before reopen",
+          "14m 09s",
+          {
+            "text": "Verified fixed on Dev + OTA 1.0.53-dev.164",
+            "tone": "ok"
+          }
+        ],
+        [
+          "T-0166 (reopened)",
+          "[#3671](https://github.com/thefuturebegins/enterprise/pull/3671)",
+          "Isaac (3rd bot)",
+          "21:39:48 (Isaac bot)",
+          "PR opened 21:37:38 (by earlier bot)",
+          "Not merged",
+          "—",
+          "Not yet",
+          "Not resolved",
+          {
+            "text": "In flight — PR green since 21:44",
+            "tone": "info"
+          }
+        ],
+        [
+          "T-0129 (restarted)",
+          "[#3671](https://github.com/thefuturebegins/enterprise/pull/3671) (shared with T-0166)",
+          "Isaac (2nd bot)",
+          "21:39:30 (Isaac bot)",
+          "—",
+          "Not merged",
+          "—",
+          "Not yet",
+          "Not resolved",
+          {
+            "text": "In flight — waiting on #3671",
+            "tone": "info"
+          }
+        ],
+        [
+          "T-0045 (reopened)",
+          "[#3675](https://github.com/thefuturebegins/enterprise/pull/3675)",
+          "Brandon",
+          "~21:46:16",
+          "6m 44s",
+          "Not merged",
+          "—",
+          "Not yet",
+          "Not resolved",
+          {
+            "text": "In flight — ticket record still says \"bot claimed\"",
+            "tone": "info"
+          }
+        ]
+      ],
+      "emphasis": [
+        0,
+        1,
+        4
+      ]
+    },
+    {
+      "type": "table",
+      "id": "evening-phases",
+      "eyebrow": "Dec 27 Evening Run · Phase Breakdown",
+      "title": "End-to-end timing by phase and step — evening run vs. baseline",
+      "text": "Same phase model as the first run. Evening figures use the tickets that reached each milestone; in-flight tickets contribute only to the phases they completed. Missing = not yet reached or not recorded.",
+      "columns": [
+        "Phase / Step",
+        "Evening run",
+        "Baseline (clean)",
+        "Evidence & bottleneck"
+      ],
+      "rows": [
+        [
+          "**0. Ticket Created → Dispatch** *(pre-prompt)*",
+          "0–1s",
+          "2m 18s",
+          "Dispatch now starts immediately on creation (`T-0181`–`T-0185` dispatched in the same second as creation)."
+        ],
+        [
+          "**1. Remote UI Select Mac + Create Bot + Prompt Send**",
+          "5–30s on first try; fallbacks add 6–10s",
+          "23s",
+          "`T-0182` 22s incl. locked-Mac fallback; `T-0181` 30s incl. dialog fallback; `T-0183` reopen needed 2 fallbacks (10s)."
+        ],
+        [
+          "**2. Grokbot Triage → Cloud Agent Launch**",
+          "~1m (first reply 33–66s after prompt)",
+          "~1m 05s",
+          "First reply: `T-0183` 33s, `T-0185` 39s, `T-0182` 66s."
+        ],
+        [
+          "**3. Prompt Sent → PR Opened**",
+          "**median 6m 55s** (avg 7m 04s, N=6)",
+          "median 6m 14s (avg 6m 34s, N=14)",
+          "Unchanged. Range 5m 34s (`T-0183`) – 8m 16s (`T-0181`)."
+        ],
+        [
+          "**4a. PR CI Checks** *(single passing run)*",
+          "7m 03s median wall (3m 20s–10m 55s)",
+          "~3m first-try",
+          "Runner queueing: `ui-checks-impact` often started 3–4 min after the run began. `T-0183` fell to full shards (10m 55s)."
+        ],
+        [
+          "**4b. PR Opened → Merged** *(incl. CI retries + merge train)*",
+          "`T-0182` **38m 30s**; `T-0181` first PR 10m 30s",
+          "8m 49s",
+          "`T-0182`: CI failure + rerun (15m 13s), then 23m 17s waiting for/through the merge train (train batch ran full UI shards, 11m 54s). Since 21:57 ICT the merge train fails, so 6 ticket PRs are unmerged."
+        ],
+        [
+          "**5a. Dev Pipeline** *(Merge → Live on Dev)*",
+          "2m 14s (`T-0182`); 6m 30s–8m 24s (`T-0181` deploys)",
+          "1m 38s",
+          "`T-0181` touched backend code, so the native deploy rebuilt the server (~8 min)."
+        ],
+        [
+          "**5b. Mobile OTA Publish** *(parallel)*",
+          "4m 40s (`T-0182`); 8m 22s (`T-0181` final)",
+          "2m 39s",
+          "Includes runner wait before the build job started (up to ~2 min)."
+        ],
+        [
+          "**5c. Mobile iOS TestFlight / Android Internal verify** *(parallel)*",
+          "3m 30s / 4m 27s (`T-0182`)",
+          "not separately reported",
+          "Compile verification only."
+        ],
+        [
+          "**5d. Dev Playwright Smoke** *(async)*",
+          "13m 51s (`T-0182` deploy)",
+          "~9m 30s",
+          "Asynchronous; does not block Dev live."
+        ],
+        [
+          "**6a. Dev Live → Resolved**",
+          "+1m 45s (`T-0182`)",
+          "+3m 54s",
+          "Only `T-0182` resolved after Dev was live. `T-0181` resolved 6m 10s before its final deploy finished."
+        ],
+        [
+          "**6b/6c. Resolved → Transcript Archived → Bot Deleted**",
+          "archive immediate; delete 3s–27m",
+          "+4m 58s / +4m 59s",
+          "Archive now runs right after resolve. Deletes were delayed by the bot-name bug (`T-0181`, fixed by Remote UI [#266](https://github.com/thefuturebegins/future-grokbot-remote/pull/266)) and blocked by an open dialog on Isaac's Mac (`T-0182`, still failing at 22:56)."
+        ],
+        [
+          "**TOTAL: Prompt Sent → Live on Dev**",
+          "**median 67m 38s** (N=2: 48m 51s, 86m 24s)",
+          "**median 14m 00s** (avg 17m 24s)",
+          "~4.8× the baseline median. Dominated by post-PR time, not coding."
+        ],
+        [
+          "**TOTAL: Prompt Sent → Resolved (correctly)**",
+          "50m 36s (`T-0182` only)",
+          "median 19m 51s",
+          "Other resolved tickets were premature or verification-only."
+        ]
+      ],
+      "emphasis": [
+        12,
+        13
+      ]
+    },
+    {
+      "type": "table",
+      "id": "evening-ci",
+      "eyebrow": "Dec 27 Evening Run · CI & Deploy Waterfall",
+      "title": "CI jobs and post-merge steps on tonight's ticket PRs (measured)",
+      "text": "Successful jobs from the `PR checks` runs of PRs #3653, #3660, #3665, #3669, #3671, #3674, #3675, #3677 and #3681, plus `PR review` runs. Durations are job execution time; queue wait before a job starts is listed separately where it mattered.",
+      "columns": [
+        "Stage",
+        "Job / Step",
+        "N",
+        "Avg",
+        "Median",
+        "Min – Max",
+        "Baseline avg"
+      ],
+      "rows": [
+        [
+          "PR CI",
+          "`ui-checks-full-shard (1–4)` (only `T-0183`)",
+          "4 shards",
+          "250.3s",
+          "238.0s",
+          "147s – 378s",
+          "223.3s"
+        ],
+        [
+          "PR CI",
+          "`ui-checks-impact` (targeted Jest)",
+          "6",
+          "**161.8s**",
+          "157.0s",
+          "74s – 257s",
+          "52.2s"
+        ],
+        [
+          "PR CI",
+          "`boot-check`",
+          "6",
+          "89.7s",
+          "86.0s",
+          "82s – 110s",
+          "not reported"
+        ],
+        [
+          "PR CI",
+          "`ui-checks-static`",
+          "9",
+          "81.3s",
+          "81.0s",
+          "53s – 125s",
+          "63.7s"
+        ],
+        [
+          "PR CI",
+          "`unit-modules`",
+          "7",
+          "81.0s",
+          "77.0s",
+          "46s – 116s",
+          "47.7s"
+        ],
+        [
+          "PR CI",
+          "`ui-tia-prep`",
+          "10",
+          "77.9s",
+          "77.5s",
+          "35s – 128s",
+          "52.4s"
+        ],
+        [
+          "PR CI",
+          "`PR review` (AI review workflow)",
+          "9",
+          "**88.2s**",
+          "76.0s",
+          "38s – 315s",
+          "53.2s"
+        ],
+        [
+          "PR CI",
+          "`changes` / `self-hosted-runners`",
+          "15 / 15",
+          "25.2s / 24.3s",
+          "24.0s / 28.0s",
+          "16s – 40s",
+          "22.0s / 23.0s"
+        ],
+        [
+          "PR CI",
+          "`modules-tia-prep`",
+          "10",
+          "22.6s",
+          "21.5s",
+          "16s – 33s",
+          "16.7s"
+        ],
+        [
+          "PR CI",
+          "`ci-gate`",
+          "10",
+          "7.1s",
+          "6.0s",
+          "5s – 11s",
+          "6.4s"
+        ],
+        [
+          "PR CI",
+          "Queue wait before `ui-checks-impact` starts",
+          "6",
+          "~2–3 min",
+          "—",
+          "starts +98s to +287s after run created",
+          "—"
+        ],
+        [
+          "Merge train",
+          "Batch validation before landing on `dev`",
+          "2 successful",
+          "~11m",
+          "—",
+          "9m 37s – 11m 54s",
+          "not reported"
+        ],
+        [
+          "Post-Merge",
+          "`Dev pipeline` (`T-0182`)",
+          "1",
+          "134s",
+          "—",
+          "—",
+          "112.8s"
+        ],
+        [
+          "Post-Merge",
+          "`Dev pipeline` (`T-0181`, 3 deploys, backend rebuild)",
+          "3",
+          "~7m 50s",
+          "—",
+          "6m 30s – 8m 24s",
+          "112.8s"
+        ],
+        [
+          "Post-Merge",
+          "`Mobile OTA publish` (`T-0182` / `T-0181` final)",
+          "2",
+          "—",
+          "—",
+          "4m 40s / 8m 22s",
+          "158.2s"
+        ],
+        [
+          "Post-Merge",
+          "`Dev Playwright smoke` (`T-0182` deploy)",
+          "1",
+          "13m 51s",
+          "—",
+          "—",
+          "~580s"
+        ]
+      ],
+      "emphasis": [
+        1,
+        11
+      ]
+    },
+    {
+      "type": "table",
+      "id": "evening-routing",
+      "eyebrow": "Dec 27 Evening Run · Routing",
+      "title": "Which Mac each ticket went to, usage at dispatch, and fallbacks",
+      "text": "Rule: send each ticket to the connected, unlocked Mac with the lowest usage. Usage is the Ultra weekly-pool % reported for that Mac's seat. Sources: per-ticket telemetry (`usage`/`dispatch`/`create_bot` events), Remote UI registry attempts, and Remote UI action log.",
+      "columns": [
+        "Ticket / dispatch",
+        "Time (ICT)",
+        "First choice (usage)",
+        "Landed on",
+        "Fallback?",
+        "Reason"
+      ],
+      "rows": [
+        [
+          "T-0181",
+          "19:52:43",
+          "Brandon (0%)",
+          "Ashton",
+          "Yes, 1 fallback",
+          "Brandon's Mac: \"the create-bot dialog didn't appear on the Mac; nothing was created\"."
+        ],
+        [
+          "T-0182",
+          "21:09:54",
+          "Brandon (0%)",
+          "Isaac",
+          "Yes, 1 fallback",
+          "Brandon's Mac: \"the Mac is locked (its lock screen is up)\" at 21:10."
+        ],
+        [
+          "T-0169 reopen",
+          "21:26:39",
+          "Isaac (1%)",
+          "Isaac",
+          "No",
+          "Lowest-usage eligible Mac."
+        ],
+        [
+          "T-0166 reopen (1st bot)",
+          "21:26:39",
+          "Ashton (21.5%) recorded",
+          "Ashton",
+          "—",
+          "Not the lowest-usage Mac (Isaac 1%). This reopen was dispatched outside the automatic lowest-usage selection; no fallback reason recorded."
+        ],
+        [
+          "T-0166 reopen (2nd bot)",
+          "21:28:24",
+          "Samuel (28.3%) recorded",
+          "Samuel",
+          "—",
+          "Duplicate bot while the Ashton bot still existed; deleted 21:41."
+        ],
+        [
+          "T-0129 restart (1st bot)",
+          "21:28:25",
+          "Ashton (21.5%) recorded",
+          "Ashton",
+          "—",
+          "Same as T-0166: not the lowest-usage Mac."
+        ],
+        [
+          "T-0129 restart (2nd bot)",
+          "21:39:09",
+          "Isaac (1.1%)",
+          "Isaac",
+          "—",
+          "Re-dispatched to the lowest-usage Mac. Old Ashton bot still present (name contains quotes; fixed by Remote UI [#267](https://github.com/thefuturebegins/future-grokbot-remote/pull/267))."
+        ],
+        [
+          "T-0166 reopen (3rd bot)",
+          "21:39:27",
+          "Isaac (1.1%)",
+          "Isaac",
+          "—",
+          "Re-dispatched to the lowest-usage Mac."
+        ],
+        [
+          "T-0045 reopen",
+          "21:45:53",
+          "not recorded in telemetry",
+          "Brandon",
+          "No",
+          "Telemetry has no events for T-0045."
+        ],
+        [
+          "T-0183",
+          "21:47:13",
+          "Brandon (0%)",
+          "Brandon",
+          "No",
+          "Lowest-usage Mac."
+        ],
+        [
+          "T-0184",
+          "21:53:31",
+          "Brandon (0.1%)",
+          "Brandon",
+          "No",
+          "Lowest-usage Mac."
+        ],
+        [
+          "T-0185",
+          "22:09:45",
+          "Brandon (0.3%)",
+          "Brandon",
+          "No",
+          "Lowest-usage Mac."
+        ],
+        [
+          "T-0183 reopen",
+          "22:10:46",
+          "Brandon",
+          "Ashton",
+          "Yes, 2 fallbacks",
+          "Brandon's Mac and then Isaac's Mac: \"a dialog or menu is open on the Mac; close it first\". Remote UI [#269](https://github.com/thefuturebegins/future-grokbot-remote/pull/269) later added auto-dismiss and retry of the lowest Mac."
+        ],
+        [
+          "T-0183 move back",
+          "22:41:10",
+          "Brandon (0.8%)",
+          "Brandon",
+          "No",
+          "Moved back to the lowest-usage Mac after [#269](https://github.com/thefuturebegins/future-grokbot-remote/pull/269) was deployed."
+        ],
+        [
+          "Stalled-recovery reroutes (not intake)",
+          "22:25:41–22:26:18",
+          "Brandon",
+          "Brandon",
+          "No",
+          "38 bots for old Account1, Walkabout and GTM tickets (June–Dec 21) were created on Brandon's Mac within 37s."
+        ]
+      ],
+      "emphasis": [
+        0,
+        1,
+        12,
+        14
+      ]
+    },
+    {
+      "type": "table",
+      "id": "evening-reliability",
+      "eyebrow": "Dec 27 Evening Run · Reliability",
+      "title": "Reliability anomalies found tonight and their fixes",
+      "columns": [
+        "Anomaly",
+        "What happened (ICT)",
+        "Fix",
+        "Status at 22:56 ICT"
+      ],
+      "rows": [
+        [
+          "**Premature resolves**",
+          "`T-0183` resolved at 21:55:50 when its PR was only opened (a completion marker was picked up from a quoted report). `T-0181` resolved at 21:13:27, 6m 10s before its final fix was live on Dev. `T-0185` resolved at 22:26:28 while [#3681](https://github.com/thefuturebegins/enterprise/pull/3681) was still open.",
+          "Remote UI [#266](https://github.com/thefuturebegins/future-grokbot-remote/pull/266) and [#269](https://github.com/thefuturebegins/future-grokbot-remote/pull/269) (only the bot's own final completion marker counts); Enterprise [#3672](https://github.com/thefuturebegins/enterprise/pull/3672) (no resolve until the PR is merged to `dev` and deployed to Dev).",
+          {
+            "text": "#266, #269 merged & deployed; #3672 still open",
+            "tone": "warn"
+          }
+        ],
+        [
+          "**Bot-name cap and quote bugs**",
+          "Long bot names were rejected or truncated, and `T-0181` transcript/delete failed with `bad_name`. Names containing double quotes (`T-0129`) could not be deleted.",
+          "Remote UI [#266](https://github.com/thefuturebegins/future-grokbot-remote/pull/266) (long names, stricter completion markers) and [#267](https://github.com/thefuturebegins/future-grokbot-remote/pull/267) (quotes and special characters; delete by bot ID).",
+          {
+            "text": "Fixed and deployed",
+            "tone": "ok"
+          }
+        ],
+        [
+          "**Stale \"working\" bots that can't be deleted**",
+          "`T-0182`'s bot on Isaac's Mac has failed deletion since 22:00:53 (\"a dialog or menu is open\"); auto-dismiss attempts since 22:40 also failed. The old `T-0129` bot on Ashton's Mac shows working with no activity.",
+          "Fix in progress (delete by bot ID, clear stale state).",
+          {
+            "text": "Open",
+            "tone": "warn"
+          }
+        ],
+        [
+          "**Stalled or failed tickets not re-routed**",
+          "Tickets whose run failed or went quiet were left without a live bot.",
+          "Enterprise [#3676](https://github.com/thefuturebegins/enterprise/pull/3676): failed tickets get a new bot immediately, 30 min idle triggers re-route to the lowest-usage Mac, 24h approval wait alerts.",
+          {
+            "text": "Merged 22:23, live on Dev 22:24",
+            "tone": "ok"
+          }
+        ],
+        [
+          "**Recovery re-routed old tenant tickets**",
+          "Right after #3676 went live, 38 bots for old Account1/Walkabout/GTM tickets were created on Brandon's Mac (22:25–22:26). Those bots started working the tickets (one opened PR #3683).",
+          "Needs a scope guard so recovery only picks up intake tickets (recommendation).",
+          {
+            "text": "Open",
+            "tone": "warn"
+          }
+        ],
+        [
+          "**Reopen re-dispatch**",
+          "Reopened tickets were not reliably sent to a new bot on the lowest-usage Mac; `T-0166` got duplicate bots on Ashton and Samuel.",
+          "Enterprise [#3672](https://github.com/thefuturebegins/enterprise/pull/3672) (reopen dispatch to lowest-usage Mac, name normalization).",
+          {
+            "text": "#3672 still open",
+            "tone": "warn"
+          }
+        ],
+        [
+          "**Merge train blocked**",
+          "Merge-train batches failed from 21:57 onward: a `scripts` test fails because `ui/src` mobile tests import from outside `ui/`, and one batch hit a coverage floor / credential error. Ticket PRs [#3671](https://github.com/thefuturebegins/enterprise/pull/3671), [#3674](https://github.com/thefuturebegins/enterprise/pull/3674), [#3675](https://github.com/thefuturebegins/enterprise/pull/3675), [#3677](https://github.com/thefuturebegins/enterprise/pull/3677), [#3681](https://github.com/thefuturebegins/enterprise/pull/3681) are green but unmerged.",
+          "Fix PR [#3680](https://github.com/thefuturebegins/enterprise/pull/3680) (stop mobile tests importing outside ui/) is open.",
+          {
+            "text": "Open — blocks 5 tickets",
+            "tone": "warn"
+          }
+        ],
+        [
+          "**Telemetry gaps**",
+          "`T-0045` has no telemetry events; `T-0182` recorded PR #3614 as its opened PR; `push_pr_merged` for `T-0182` arrived before its PR was opened; reopened tickets lack a reopen timestamp event.",
+          "Telemetry fixes recommended.",
+          {
+            "text": "Open",
+            "tone": "info"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "table",
+      "id": "evening-tokens",
+      "eyebrow": "Dec 27 Evening Run · Tokens & Models",
+      "title": "Token usage and model stack — evening run",
+      "text": "Mac Grokbot transcript sizes are measured from the Remote UI transcript export. Cloud Agent token counts are still not exposed by any API, so the per-ticket total uses the first run's estimation method and is labeled as an estimate.",
+      "columns": [
+        "Tier / Component",
+        "Model & speed",
+        "Evening run (measured)",
+        "Tokens / ticket",
+        "Confidence"
+      ],
+      "rows": [
+        [
+          "**1. Mac Grokbot** (orchestrator)",
+          "Grok Bot Ultra · fast (first reply 33–66s after prompt)",
+          "Avg **11.1 messages** and **~10.4K visible chars** per ticket across 9 tickets (baseline 9.3 msgs / 9.2K chars). Range 4–20 messages.",
+          "Visible text ~2.6K tokens. Est. total with context 80K–160K input (mostly cached) + 1.5K–3K output, as in the first run.",
+          {
+            "text": "Text measured / context est.",
+            "tone": "info"
+          }
+        ],
+        [
+          "**2. Launched Cloud Agent**",
+          "Frontier agentic coding model (Grok Build / Cursor cloud agent) · fast (median 6m 55s prompt → PR)",
+          "At least one cloud agent per code ticket; `T-0181` used three PRs, so more agent work.",
+          "**Est. 0.8M–1.4M total tokens/ticket** (~85–90% cached input). Not re-measurable tonight.",
+          {
+            "text": "Estimated",
+            "tone": "warn"
+          }
+        ],
+        [
+          "**3. CI AI review**",
+          "Self-hosted Qwen reviewer (same CI review as the first run) · median 76s per review tonight",
+          "9 review runs on ticket PRs. Several logs show the primary model endpoint unreachable, yet the review still returned APPROVE.",
+          "Est. 15K–60K per review; 0% of the Ultra pool.",
+          {
+            "text": "Duration measured / tokens est.",
+            "tone": "info"
+          }
+        ],
+        [
+          "**Duplicate / extra bots**",
+          "Same Mac Grokbot",
+          "`T-0166` had 3 bots, `T-0129` 2, `T-0183` 3. Extra bots re-read context and handoffs.",
+          "Adds Mac-bot overhead; share of total is small because the Cloud Agent dominates (estimate).",
+          {
+            "text": "Counted",
+            "tone": "info"
+          }
+        ]
+      ],
+      "emphasis": [
+        1
+      ]
+    },
+    {
+      "type": "text",
+      "id": "evening-capacity",
+      "eyebrow": "Dec 27 Evening Run · Capacity",
+      "title": "$100/month Ultra account capacity — evening check",
+      "paragraphs": [
+        "**Measured seat usage (weekly pool %, from `usage_history`):** Brandon 0.0% (17:43) → 0.5% (22:27) → 1.2% (22:49). Isaac 0.9% (17:43) → 1.4% (21:49), flat since. Ashton 20.3% (19:28) → 22.5% (22:32).",
+        "**Why this can't give a clean per-ticket figure:** Cloud Agent work is not attributed to a seat in any log, the seats are shared with other work (Chris's seat rose 31.5% → 37.3% and Sean's 54.7% → 58.6% over the evening with no intake bots on those Macs), and Brandon's Mac received 38 re-routed old tenant tickets at 22:25, which overlaps the rise from 0.5% to 1.2%.",
+        "**Estimate:** nothing measured tonight contradicts the first run's **~0.275% of the weekly pool per ticket**, so the capacity estimate stays at **~360 tickets per weekly pool (range 250–450)** and **~1,550 tickets per $100/month** across 4.29 weekly resets (~$0.064/ticket). Treat this as the baseline estimate, not a new measurement.",
+        "**Cost leak found tonight:** the 38 recovery-created bots on old tenant tickets, duplicate bots on reopened tickets, and repeated delete retries consume usage and Mac capacity without completing intake tickets."
+      ]
+    },
+    {
+      "type": "steps",
+      "id": "evening-recommendations",
+      "eyebrow": "Dec 27 Evening Run · Recommendations",
+      "title": "Recommendations from the evening run (ranked)",
+      "items": [
+        {
+          "title": "1. Unblock the merge train (largest current delay)",
+          "text": "Five ticket PRs ([#3671](https://github.com/thefuturebegins/enterprise/pull/3671), [#3674](https://github.com/thefuturebegins/enterprise/pull/3674), [#3675](https://github.com/thefuturebegins/enterprise/pull/3675), [#3677](https://github.com/thefuturebegins/enterprise/pull/3677), [#3681](https://github.com/thefuturebegins/enterprise/pull/3681)) are green but cannot land because merge-train batches fail on the `ui/src` out-of-folder import test. Land [#3680](https://github.com/thefuturebegins/enterprise/pull/3680) (or revert the offending test imports) and alert when a merge-train batch fails twice in a row."
+        },
+        {
+          "title": "2. Make \"resolved\" mean merged and live on Dev",
+          "text": "Merge Enterprise [#3672](https://github.com/thefuturebegins/enterprise/pull/3672) so a ticket cannot resolve until its PR is merged to `dev` and the Dev pipeline for that commit has finished. Tonight 3 of 4 resolves happened before that."
+        },
+        {
+          "title": "3. Limit stalled-ticket recovery to real intake tickets",
+          "text": "[#3676](https://github.com/thefuturebegins/enterprise/pull/3676) recovery created 38 bots for old Account1, Walkabout and GTM tickets on Brandon's Mac. Restrict recovery to tickets created through Enterprise intake (and exclude test/E2E patterns), and cap how many recoveries can start per scan."
+        },
+        {
+          "title": "4. Cut post-PR waiting: merge-train queue and runner queueing",
+          "text": "`T-0182` spent 23m 17s between green CI and merge, and merge-train batches ran full UI shards (~12 min). Tonight `ui-checks-impact` took 162s vs 52s in the afternoon, often after a 3–4 min wait for a runner. Keep merge-train batches on the fast lane where safe and add runner capacity for UI jobs."
+        },
+        {
+          "title": "5. Always dispatch reopened tickets to the lowest-usage Mac, with one bot per ticket",
+          "text": "The `T-0166` and `T-0129` restarts first went to Ashton (21.5%) and Samuel (28.3%) while Isaac was at ~1%, and `T-0166` had duplicate bots. [#3672](https://github.com/thefuturebegins/enterprise/pull/3672) addresses reopen dispatch; add a guard that deletes or stops any older bot for the same ticket before the new one starts."
+        },
+        {
+          "title": "6. Finish delete reliability for blocked Macs and stale bots",
+          "text": "Isaac's Mac still refuses deletes because of an open dialog that auto-dismiss cannot clear, and stale \"working\" bots linger. Escalate after N failed deletes (alert + mark for manual cleanup) instead of retrying every 5 minutes."
+        },
+        {
+          "title": "7. Close telemetry gaps and keep the high-quality model",
+          "text": "Record reopen events, the prompt-send completion, the correct PR per ticket, and Cloud Agent token/usage attribution per ticket. Keep the current high-quality model for CSS and layout fixes; the evening data shows coding time is not the bottleneck."
+        }
+      ]
     },
     {
       "type": "table",
       "id": "phase-table",
-      "eyebrow": "Phase Breakdown",
+      "eyebrow": "First Run (5:16 PM ICT) · Phase Breakdown",
       "title": "Complete end-to-end timing by phase and step",
       "text": "All times measured directly from MongoDB JSON-Patch revisions, Remote UI logs (`timing:` records & `history_index.db`), and GitHub Actions job timestamps. Clean baseline = `T-0163`, `T-0164`, `T-0168` (after early one-off fixes landed); All-6 includes `T-0160`, `T-0161`, `T-0162`.",
       "columns": [
@@ -245,7 +1058,7 @@
     {
       "type": "table",
       "id": "ci-breakdown",
-      "eyebrow": "CI & Deploy Waterfall",
+      "eyebrow": "First Run (5:16 PM ICT) · CI & Deploy Waterfall",
       "title": "Every CI job and post-merge step (measured durations)",
       "text": "Measured across all passing PR CI runs and post-merge runs on `thefuturebegins/enterprise` (`PR #3614`–`#3627`). All jobs run on self-hosted runners (zero GitHub-hosted minutes).",
       "columns": [
@@ -439,7 +1252,7 @@
     {
       "type": "table",
       "id": "ticket-table",
-      "eyebrow": "Per-Ticket Ledger",
+      "eyebrow": "First Run (5:16 PM ICT) · Per-Ticket Ledger",
       "title": "Completed tickets (T-0160–T-0164, T-0168) + 11 in-flight burst PRs",
       "text": "Every timestamp converted to **ICT (UTC+7)** on Dec 27, 2026. Early tickets `T-0160`–`T-0162` experienced one-off infrastructure bugs (all fixed same-day in Enterprise PR #3619/#3621 and Remote UI PR #257/#258).",
       "columns": [
@@ -570,7 +1383,7 @@
     {
       "type": "table",
       "id": "tokens-models",
-      "eyebrow": "Tokens & Models",
+      "eyebrow": "First Run (5:16 PM ICT) · Tokens & Models",
       "title": "Token usage breakdown & model stack (measured vs. estimated)",
       "text": "The pipeline runs a **3-tier hybrid architecture**: a lightweight Mac Grokbot orchestrator, a launched Cloud Agent that performs all monorepo coding and CI triage, and a self-hosted Qwen 4 CI reviewer.",
       "columns": [
@@ -619,7 +1432,7 @@
     {
       "type": "text",
       "id": "capacity",
-      "eyebrow": "Capacity Math",
+      "eyebrow": "First Run (5:16 PM ICT) · Capacity Math",
       "title": "$100/month Ultra Grok account capacity analysis",
       "paragraphs": [
         "**Plan structure verified:** Team Ultra seats (`usage.json`, `tier: \"Ultra\"`, confirmed by `checkSubscriptionUsage`) operate on a **shared weekly compute pool** that resets every 7 days (Thursday 00:41 ICT on the team's accounts) — not a single flat monthly bucket. A $100/month Ultra subscription includes **~4.29 weekly resets per 30-day month**.",
@@ -631,7 +1444,7 @@
     {
       "type": "table",
       "id": "capacity-table",
-      "eyebrow": "Sensitivity",
+      "eyebrow": "First Run (5:16 PM ICT) · Sensitivity",
       "title": "Ultra account capacity sensitivity by ticket complexity",
       "columns": [
         "Ticket Complexity Profile",
@@ -677,7 +1490,7 @@
     {
       "type": "steps",
       "id": "recommendations",
-      "eyebrow": "Recommendations",
+      "eyebrow": "First Run (5:16 PM ICT) · Recommendations",
       "title": "Top 5 ways to increase speed and cut cost without losing accuracy",
       "items": [
         {
@@ -705,7 +1518,7 @@
     {
       "type": "text",
       "id": "data-gaps",
-      "eyebrow": "Methodology & Gaps",
+      "eyebrow": "First Run (5:16 PM ICT) · Methodology & Gaps",
       "title": "Data sources & honest disclosure of data gaps",
       "paragraphs": [
         "**Directly measured (100% ground truth):** All ticket timestamps, JSON-Patch state transitions, note/attachment archival timestamps, Remote UI `create_bot`/`send` latencies, transcript message counts and character volumes, GitHub PR timestamps, every GitHub Actions CI/Dev/Mobile OTA job and step duration, self-hosted Qwen 4 model ID, and the Ashton Ultra seat weekly usage delta (`17.2% → 18.3%`).",
